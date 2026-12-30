@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 Iya CyberSecurity Solutions, LLC
+# SPDX-License-Identifier: BUSL-1.1
+[package]
+name = "payments-assistant"
+version = "0.1.0"
+edition = "2024"
+# The Claude SDK's.
+rust-version = "1.94.1"
+license = "BUSL-1.1"
+description = "An assistant that reads payroll and pays bills through an MCP gateway, for the person who signed in and with their approval"
+repository = "https://github.com/rcbj/payments-assistant"
+publish = false
+
+[dependencies]
+# Sign-in, and every token the assistant uses. By revision until a release has
+# `Agent` (0.4.0 does not).
+oidc-caep-risc = { git = "https://github.com/rcbj/oidc-caep-risc-rust", rev = "61897c406451e05bc17591e38c0eb1f26f0f5205", features = ["tokio"] }
+# The MCP client. Its own HTTP client is left out: src/mcp.rs has one that
+# proves the token's key on every request (RFC 9449).
+rmcp = { version = "3.17.1", default-features = false, features = ["client", "transport-streamable-http-client"] }
+# The version rmcp's transport is written with.
+sse-stream = "0.2.4"
+anthropic = "0.5"
+async-trait = "0.1"
+axum = "0.8"
+futures = "0.3"
+http = "1"
+rand = "0.10"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
+tokio-util = "0.7"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+
+# The post-quantum and RSA code of the sign-in is slow unoptimized.
+[profile.dev.package."*"]
+opt-level = 2
