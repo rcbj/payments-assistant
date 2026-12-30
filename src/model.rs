@@ -1,28 +1,65 @@
 // SPDX-FileCopyrightText: 2026 Iya CyberSecurity Solutions, LLC
 // SPDX-License-Identifier: BUSL-1.1
 
-//! Chat completions, the API an MCP gateway offers the models behind it in.
-
-use std::path::Path;
+//! The language model. It decides which tool to call and what to say, and
+//! nothing about what is allowed: that is Iya-STS's and the person's. It is
+//! asked through chat completions, which gateways offer the models behind them
+//! in.
 
 use http::{HeaderMap, HeaderValue, Method, header};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
-use super::{Call, ModelError, Told, Turn, object};
-use crate::config::{Failure, ModelAccess, secret};
+use crate::config::{Failure, ModelAccess, ModelConfig, secret};
 use crate::mcp::Tool;
 use crate::outbound::{LARGEST_ANSWER, SendError, Sender, body};
 
-pub struct Chat {
+/// A call the model wants made.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Call {
+    pub id: String,
+    pub tool: String,
+    /// `Err`: what it wrote is no JSON object. The words are for the model.
+    pub arguments: Result<Map<String, Value>, String>,
+}
+
+/// What a call came to, for the model.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Told {
+    pub id: String,
+    pub text: String,
+    pub failed: bool,
+}
+
+/// What the model said in one turn. With no calls, that is the answer.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Turn {
+    pub text: String,
+    pub calls: Vec<Call>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum ModelError {
+    #[error(transparent)]
+    Send(#[from] SendError),
+    #[error("{0}")]
+    Said(String),
+}
+
+/// What was said so far, as the API writes it. It only grows.
+#[derive(Clone, Default)]
+pub struct Conversation(Vec<Value>);
+
+pub struct Model {
     url: String,
     name: String,
+    system: String,
     access: Option<ModelAccess>,
     key: Option<HeaderValue>,
 }
 
-impl Chat {
-    pub fn new(url: &str, name: &str, access: Option<ModelAccess>, key_file: Option<&Path>) -> Result<Self, Failure> {
-        let key = match key_file {
+impl Model {
+    pub fn new(config: &ModelConfig, system: String) -> Result<Self, Failure> {
+        let key = match &config.key_file {
             Some(file) => {
                 let mut value = HeaderValue::from_str(&format!("Bearer {}", secret(file)?))?;
                 value.set_sensitive(true);
@@ -30,21 +67,22 @@ impl Chat {
             }
             None => None,
         };
-        Ok(Self { url: format!("{}/chat/completions", url.trim_end_matches('/')), name: name.into(), access, key })
+        let url = format!("{}/chat/completions", config.url.trim_end_matches('/'));
+        Ok(Self { url, name: config.name.clone(), system, access: config.access.clone(), key })
     }
 
-    pub async fn think(
-        &self,
-        sender: &Sender,
-        system: &str,
-        said: &mut Vec<Value>,
-        tools: &[Tool],
-    ) -> Result<Turn, ModelError> {
-        let mut messages = vec![json!({ "role": "system", "content": system })];
+    /// One turn. What the model said is in the conversation afterwards.
+    pub async fn think(&self, sender: &Sender, talk: &mut Conversation, tools: &[Tool]) -> Result<Turn, ModelError> {
+        let said = &mut talk.0;
+        let mut messages = vec![json!({ "role": "system", "content": self.system })];
         messages.extend(said.iter().cloned());
         let mut asked = json!({ "model": self.name, "messages": messages });
         if !tools.is_empty() {
-            asked["tools"] = tools.iter().map(|tool| json!({ "type": "function", "function": { "name": tool.name, "description": tool.description, "parameters": tool.schema } })).collect();
+            let offered = tools.iter().map(|tool| {
+                let function = json!({ "name": tool.name, "description": tool.description, "parameters": tool.schema });
+                json!({ "type": "function", "function": function })
+            });
+            asked["tools"] = offered.collect();
         }
         let answer = self.post(sender, &asked.to_string()).await?;
         let status = answer.status();
@@ -108,15 +146,34 @@ fn read(message: &Value) -> Turn {
     Turn { calls: calls.collect(), text: message["content"].as_str().unwrap_or_default().into() }
 }
 
-pub fn person(said: &mut Vec<Value>, text: &str) {
-    said.push(json!({ "role": "user", "content": text }));
+impl Conversation {
+    pub fn person(&mut self, text: &str) {
+        self.0.push(json!({ "role": "user", "content": text }));
+    }
+
+    /// The results of every call of the last turn, all at once.
+    pub fn results(&mut self, told: &[Told]) {
+        self.0.extend(told.iter().map(|one| {
+            let text = if one.failed { format!("Error: {}", one.text) } else { one.text.clone() };
+            json!({ "role": "tool", "tool_call_id": one.id, "content": text })
+        }));
+    }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
 }
 
-pub fn results(said: &mut Vec<Value>, told: &[Told]) {
-    said.extend(told.iter().map(|one| {
-        let text = if one.failed { format!("Error: {}", one.text) } else { one.text.clone() };
-        json!({ "role": "tool", "tool_call_id": one.id, "content": text })
-    }));
+/// The arguments of a call, which have to be an object.
+fn object(value: Value) -> Result<Map<String, Value>, String> {
+    match value {
+        Value::Object(map) => Ok(map),
+        _ => Err("The arguments are not a JSON object.".into()),
+    }
 }
 
 #[cfg(test)]

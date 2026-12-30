@@ -195,10 +195,10 @@ impl Sessions {
         Some(found)
     }
 
-    pub fn remove(&self, id: &str) -> Option<Arc<Session>> {
-        let found = self.0.lock().unwrap().remove(id)?;
-        found.stop();
-        Some(found)
+    pub fn remove(&self, id: &str) {
+        if let Some(found) = self.0.lock().unwrap().remove(id) {
+            found.stop();
+        }
     }
 }
 

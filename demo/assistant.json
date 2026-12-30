@@ -1,0 +1,17 @@
+{
+  "publicUrl": "http://localhost:9800",
+  "instructions": "You help with payroll: you read its exceptions and pay its bills.",
+  "suggestions": ["Summarize this week's payroll exceptions.", "Pay Acme for invoice 1042."],
+  "model": { "url": "http://localhost:4000/v1", "name": "demo", "access": { "scope": "payroll.read" } },
+  "services": [
+    {
+      "name": "payroll",
+      "url": "http://localhost:3000/payroll/mcp",
+      "listScope": "payroll.read",
+      "tools": {
+        "payroll-read": { "scope": "payroll.read" },
+        "payroll-pay": { "scope": "payroll.pay", "approval": "payroll.pay" }
+      }
+    }
+  ]
+}

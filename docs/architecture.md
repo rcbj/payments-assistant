@@ -42,16 +42,17 @@ Written for this:
 
 - the Rust service in `src/`, and its small static page in `static/`
 - `setup/`: the registration script, and the configuration that makes this a payments agent
+- `demo/`: starts all of it on one machine, to show ([demo.md](demo.md))
 - `live/`: runs it against eight set-ups, with a real Iya-STS and a browser as Alice
 - the `Agent` part of [`oidc-caep-risc`](https://github.com/rcbj/oidc-caep-risc-rust), which does ID-JAG, Token Exchange and approvals
 
 Used as it is:
 
-- `rmcp` for MCP, `anthropic` for Claude, and `axum` for the web server (`Cargo.toml` has the versions)
+- `rmcp` for MCP, and `axum` for the web server (`Cargo.toml` has the versions)
 - Iya-STS and its test kits
 - the gateways themselves
 
 ## Limits
 
-- **The model:** every live run used a stand-in. The Claude path is tested only against a stand-in for its API.
+- **The model:** every live run used a stand-in. No real language model has been tried.
 - **Memory only:** conversations and tokens are in the one process. After a restart, people sign in again.

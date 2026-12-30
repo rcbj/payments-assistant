@@ -4,8 +4,6 @@
 name = "payments-assistant"
 version = "0.1.0"
 edition = "2024"
-# The Claude SDK's.
-rust-version = "1.94.1"
 license = "BUSL-1.1"
 description = "An assistant that reads payroll and pays bills through an MCP gateway, for the person who signed in and with their approval"
 repository = "https://github.com/rcbj/payments-assistant"
@@ -20,7 +18,6 @@ oidc-caep-risc = { git = "https://github.com/rcbj/oidc-caep-risc-rust", rev = "6
 rmcp = { version = "3.17.1", default-features = false, features = ["client", "transport-streamable-http-client"] }
 # The version rmcp's transport is written with.
 sse-stream = "0.2.4"
-anthropic = "0.5"
 async-trait = "0.1"
 axum = "0.8"
 futures = "0.3"

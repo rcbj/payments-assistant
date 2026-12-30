@@ -102,11 +102,11 @@ impl Sender {
 fn token_headers(given: Vec<(String, String)>, door: &Door) -> Result<Vec<(HeaderName, HeaderValue)>, Trouble> {
     let mut out = Vec::new();
     for (name, value) in given {
-        let broken = |_| Trouble::Broken(format!("the header {name} cannot be sent"));
+        let broken = || Trouble::Broken(format!("the header {name} cannot be sent"));
         if !name.eq_ignore_ascii_case("authorization") {
             out.push((
-                HeaderName::from_bytes(name.as_bytes()).map_err(|_| broken(()))?,
-                HeaderValue::from_str(&value).map_err(|_| broken(()))?,
+                HeaderName::from_bytes(name.as_bytes()).map_err(|_| broken())?,
+                HeaderValue::from_str(&value).map_err(|_| broken())?,
             ));
             continue;
         }
@@ -114,10 +114,10 @@ fn token_headers(given: Vec<(String, String)>, door: &Door) -> Result<Vec<(Heade
             (Scheme::Bearer, Some((_, token))) => format!("Bearer {token}"),
             _ => value,
         };
-        let mut value = HeaderValue::from_str(&value).map_err(|_| broken(()))?;
+        let mut value = HeaderValue::from_str(&value).map_err(|_| broken())?;
         value.set_sensitive(true);
         for wanted in &door.token_headers {
-            out.push((HeaderName::from_bytes(wanted.as_bytes()).map_err(|_| broken(()))?, value.clone()));
+            out.push((HeaderName::from_bytes(wanted.as_bytes()).map_err(|_| broken())?, value.clone()));
         }
     }
     Ok(out)

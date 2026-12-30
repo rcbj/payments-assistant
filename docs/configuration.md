@@ -53,17 +53,11 @@ The assistant is started with one JSON file, `/config/assistant.json` in the ima
 
 ## The model
 
-Claude, through the Claude API:
-
-```json
-{ "api": "claude", "name": "claude-opus-5-6", "keyFile": "model-key" }
-```
-
-A model behind a gateway, through chat completions, with the person's own access:
+Any model behind OpenAI-style chat completions. This one is behind a gateway, and takes the person's own access:
 
 ```json
 {
-  "api": "chat-completions", "url": "https://gateway.example.com/v1", "name": "a-model",
+  "url": "https://gateway.example.com/v1", "name": "a-model",
   "access": { "door": { "resource": "https://payroll.example.com/" }, "scope": "https://payroll.example.com/payroll.read" }
 }
 ```

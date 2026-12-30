@@ -115,7 +115,7 @@ function configuration(w, gateway, server) {
   const audience = at.audience || w.audience;
   const scope = (name) => w.permissions(audience, [name])[0];
   const door = { authorizationServer: server, resource: audience, scheme: at.scheme, tokenHeaders: at.headers || ['authorization'] };
-  const model = { api: 'chat-completions', url: at.model.url, name: w.model.name };
+  const model = { url: at.model.url, name: w.model.name };
   if (at.model.token) { model.access = { door, scope: scope('payroll.read') }; } else { model.keyFile = 'model-key'; }
   return { name: 'Payments assistant', listen: '0.0.0.0:' + new URL(HERE).port, publicUrl: HERE, oidc: 'oidc.json',
     agentClient: server ? undefined : { clientId: w.agents.assistant.client, keyFile: 'key.json' },
@@ -138,7 +138,7 @@ async function registered(w) {
   w.own = await payroll.start(service);
   const said = JSON.parse(fs.readFileSync('/setup/assistant.json', 'utf8'));
   Object.assign(said, { publicUrl: HERE, listen: '0.0.0.0:' + new URL(HERE).port,
-    model: { api: 'chat-completions', url: w.lab + '/model/v1', name: w.model.name, keyFile: 'model-key' } });
+    model: { url: w.lab + '/model/v1', name: w.model.name, keyFile: 'model-key' } });
   said.services[0].url = 'http://127.0.0.1:' + w.own.port + '/mcp';
   fs.writeFileSync('/tmp/assistant.json', JSON.stringify(said));
   const agent = JSON.parse(fs.readFileSync('/setup/payments-assistant.json', 'utf8'));

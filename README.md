@@ -5,7 +5,7 @@ An agent that works for the person who signed in to it. Alice asks it about payr
 - **[Iya-STS](https://github.com/rcbj/iya-sts)** signs Alice in and decides what the assistant may do for her.
 - **[`oidc-caep-risc`](https://github.com/rcbj/oidc-caep-risc-rust)** does everything with Iya-STS: the sign-in, the tokens (ID-JAG and OAuth 2.0 Token Exchange), a DPoP proof for each request, and approvals.
 - **[`rmcp`](https://crates.io/crates/rmcp)**, the Model Context Protocol's own Rust SDK, speaks MCP to the gateway.
-- **A model** chooses the tools: Claude, or one behind a gateway. It has no token, and it decides nothing about what is allowed.
+- **A model** chooses the tools. It is any that speaks OpenAI-style chat completions, behind the gateway or on its own. It has no token, and it decides nothing about what is allowed.
 
 Payments are this installation's use case and are only in its configuration. With other files in `setup/` it is another assistant.
 
@@ -27,7 +27,18 @@ Every request to the gateway leaves through `outbound.rs`, which gets its token 
 
 If she denies it, nothing is paid. If she presses Stop, the assistant stops waiting; asked for the same payment again, it goes on with the same request. If the answer to a payment is lost, the page says it is not known whether it was made, and the assistant does not make it again by itself.
 
-## Run it
+## See it on your machine
+
+You need Docker with Compose.
+
+```bash
+cd demo
+docker compose up --build
+```
+
+This starts Iya-STS, agentgateway, a payroll service and the assistant, and registers all of them. When it prints `Ready`, open http://localhost:9800 and sign in as `alice`, with any password. [docs/demo.md](docs/demo.md) walks through what to show. It needs no account anywhere: the model is a script, and you can put a real one in its place.
+
+## Run it with your own Iya-STS
 
 You need Docker, Python 3 and git, an Iya-STS realm with a person in it, and that realm's administration client secret.
 
@@ -40,7 +51,7 @@ python3 setup/register.py --idp https://sts.example.com/realm/test --owner alice
 
 It registers the assistant and writes its configuration. It ends with what Alice has to allow, and where.
 
-For Claude, the assistant takes an API key from the Claude Console, in the file `setup/generated/assistant/model-key`. The model is Claude Opus 5.6 unless the configuration names another. Opus 5.6 needs 30-day data retention.
+In `setup/assistant.json` the model is behind the gateway and takes Alice's own access. [docs/configuration.md](docs/configuration.md#the-model) has the other ways.
 
 ```bash
 docker build -t payments-assistant .
@@ -70,9 +81,9 @@ Envoy and agentgateway with external authorization pass MCP through, so there th
 
 The checks are: it does nothing before Alice allows it; it reads; a payment waits and nothing is paid; Alice is shown the payee, the amount and the invoice; approved, it is paid exactly once; denied or stopped, it is not paid; on hold, or once she ends what she allowed, it does nothing; and no token is in its page.
 
-The model in these runs is a stand-in that knows a few requests. The Claude API is covered by `tests/claude.rs`, against a stand-in for it. **No run against Claude itself has been made.**
+The model in these runs is a stand-in that knows a few requests. **No run with a real language model has been made.**
 
-### Try it on your machine
+### Run these checks
 
 `live/run.sh` needs Iya-STS's tests image, from a checkout of Iya-STS. Until Iya-STS's pull request 3657 is merged, the lab gateway, ContextForge and ToolHive need its branch, `feature/3028-scope-named-operations`.
 
@@ -96,7 +107,6 @@ docker build --target test .
 ## Known limits
 
 - The configuration of `live/` turns pushed authorization requests off (`"par": "never"`). `oidc-caep-risc` at this revision sends `client_id` twice in them for a client that authenticates in the request's body, and Iya-STS refuses that. `setup/register.py` is not affected.
-- A refusal by Claude's safety classifiers ends that message with an error. No other model is asked in its place.
 
 ## License
 

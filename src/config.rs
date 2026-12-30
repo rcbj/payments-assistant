@@ -144,26 +144,16 @@ impl ToolConfig {
     }
 }
 
+/// A model behind OpenAI-style chat completions, as gateways offer theirs.
 #[derive(Clone, Debug, Deserialize)]
-#[serde(tag = "api", rename_all = "kebab-case", rename_all_fields = "camelCase", deny_unknown_fields)]
-pub enum ModelConfig {
-    /// The Claude API, with a key.
-    Claude {
-        #[serde(default = "default_claude")]
-        name: String,
-        key_file: PathBuf,
-        /// Another address of the Claude API.
-        url: Option<String>,
-    },
-    /// OpenAI-style chat completions, as MCP gateways offer their models.
-    ChatCompletions {
-        url: String,
-        name: String,
-        /// The person's own access, where the gateway takes that.
-        access: Option<ModelAccess>,
-        /// Otherwise a key, or neither.
-        key_file: Option<PathBuf>,
-    },
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModelConfig {
+    pub url: String,
+    pub name: String,
+    /// The person's own access, where the gateway takes that.
+    pub access: Option<ModelAccess>,
+    /// Otherwise a key, or neither.
+    pub key_file: Option<PathBuf>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -188,9 +178,6 @@ fn default_call() -> u64 {
 fn default_headers() -> Vec<String> {
     vec!["authorization".into()]
 }
-fn default_claude() -> String {
-    "claude-opus-5-6".into()
-}
 
 impl Config {
     /// Reads the file. Its paths are relative to it.
@@ -204,10 +191,7 @@ impl Config {
             files.extend(client.key_file.as_mut());
             files.extend(client.secret_file.as_mut());
         }
-        match &mut config.model {
-            ModelConfig::Claude { key_file, .. } => files.push(key_file),
-            ModelConfig::ChatCompletions { key_file, .. } => files.extend(key_file.as_mut()),
-        }
+        files.extend(config.model.key_file.as_mut());
         for file in files {
             *file = base.join(&*file);
         }
@@ -257,18 +241,13 @@ impl Config {
         if tools.is_empty() {
             return Err("no service has a tool, so the assistant could do nothing".into());
         }
-        match &self.model {
-            ModelConfig::Claude { url: Some(url), .. } => drop(plain_or_here("the model's url", url, false)?),
-            ModelConfig::Claude { url: None, .. } => {}
-            ModelConfig::ChatCompletions { url, access, key_file, .. } => {
-                if access.is_some() && key_file.is_some() {
-                    return Err("the model takes either access or a key, not both".into());
-                }
-                plain_or_here("the model's url", url, access.as_ref().is_some_and(|one| one.door.allow_http))?;
-                if let Some(access) = access {
-                    access.door.check("the model")?;
-                }
-            }
+        let ModelConfig { url, access, key_file, .. } = &self.model;
+        if access.is_some() && key_file.is_some() {
+            return Err("the model takes either access or a key, not both".into());
+        }
+        plain_or_here("the model's url", url, access.as_ref().is_some_and(|one| one.door.allow_http))?;
+        if let Some(access) = access {
+            access.door.check("the model")?;
         }
         Ok(())
     }
@@ -324,7 +303,7 @@ mod tests {
             "publicUrl": "http://localhost:9800", "oidc": "oidc.json",
             "approvalsUrl": "https://sts.example.com/portal/agent-approvals",
             "delegationsUrl": "https://sts.example.com/portal/agent-delegations",
-            "model": { "api": "chat-completions", "url": "https://gateway.example.com/v1", "name": "small" },
+            "model": { "url": "https://gateway.example.com/v1", "name": "small" },
             "services": [{ "name": "payroll", "url": "https://gateway.example.com/payroll/mcp",
                 "door": { "resource": "https://gateway.example.com/" }, "listScope": "read",
                 "tools": { "payroll-read": { "scope": "read" } } }]

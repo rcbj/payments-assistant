@@ -236,7 +236,7 @@ impl Play {
         let config: Config = serde_json::from_value(json!({
             "publicUrl": "http://localhost:9800", "oidc": "oidc.json",
             "approvalsUrl": "https://sts.example.com/a", "delegationsUrl": "https://sts.example.com/d",
-            "model": { "api": "chat-completions", "url": format!("{chat}/v1"), "name": "stub" },
+            "model": { "url": format!("{chat}/v1"), "name": "stub" },
             "services": [{ "name": "payroll", "url": format!("{mcp}/mcp"), "door": { "resource": "https://gateway.example.com/" },
                 "listScope": "payroll.read", "tools": { "payroll-pay": { "scope": "payroll.pay", "approval": "payroll.pay" } } }]
         }))

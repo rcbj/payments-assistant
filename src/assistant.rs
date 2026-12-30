@@ -30,6 +30,9 @@ const AGAIN: Duration = Duration::from_secs(3);
 /// The most of one tool's answer the model is given.
 const TOLD_MAX: usize = 200_000;
 
+const STOPPED: &str = "Stopped.";
+const DOES_NOT_FIT: &str = "The gateway asks for an approval that does not fit this call.";
+
 const RULES: &str = "You work for the person you are talking to, with the tools you are given and nothing else.\n\
 - Say that something was done only when a tool's result says so. Where a result says it is not known, say that, and do not call the tool again unless the person asks you to.\n\
 - Take the arguments of a call that changes something from what the person said or from a tool's result. Ask where one is missing, and never guess one.\n\
@@ -67,7 +70,7 @@ impl Assistant {
             let mut talk = talk;
             // Where this ends halfway, the model's own record of it would have
             // calls without results. So it is kept only whole.
-            let mut next = talk.clone().unwrap_or_else(|| this.model.conversation());
+            let mut next = talk.clone().unwrap_or_default();
             if this.answer(&session, &mut next, &message, &stop).await {
                 *talk = Some(next);
             }
@@ -84,11 +87,7 @@ impl Assistant {
         stop: &CancellationToken,
     ) -> bool {
         if talk.len() > TALK_MAX {
-            session.say(Entry::Problem {
-                text: "This conversation is too long to go on. Start a new one.".into(),
-                help: Help::None,
-            });
-            return false;
+            return ended(session, "This conversation is too long to go on. Start a new one.");
         }
         let sender = Sender { http: self.http.clone(), authority: self.authority.clone(), session: session.id.clone() };
         let opened = join_all(
@@ -126,7 +125,7 @@ impl Assistant {
         for _ in 0..TURNS_MAX {
             let turn = tokio::select! {
                 turn = self.model.think(sender, talk, &tools) => turn,
-                _ = stop.cancelled() => return stopped(session),
+                _ = stop.cancelled() => return ended(session, STOPPED),
             };
             let turn = match turn {
                 Ok(turn) => turn,
@@ -136,9 +135,7 @@ impl Assistant {
                 }
                 Err(err) => {
                     tracing::warn!(%err, "the model");
-                    session
-                        .say(Entry::Problem { text: "The model did not answer. Try again.".into(), help: Help::None });
-                    return false;
+                    return ended(session, "The model did not answer. Try again.");
                 }
             };
             if !turn.text.trim().is_empty() {
@@ -153,13 +150,12 @@ impl Assistant {
                 told.push(self.step(session, open, call, stop).await);
                 // Between two calls, and never in the middle of one.
                 if stop.is_cancelled() {
-                    return stopped(session);
+                    return ended(session, STOPPED);
                 }
             }
             talk.results(&told);
         }
-        session.say(Entry::Problem { text: "This took too many steps, so it ended here.".into(), help: Help::None });
-        false
+        ended(session, "This took too many steps, so it ended here.")
     }
 
     /// One call of the model's, and what to tell it of that.
@@ -207,9 +203,8 @@ impl Assistant {
                 failed(why)
             }
             Outcome::Demanded(_) => {
-                let why = "The gateway asks for an approval that does not fit this call.";
-                session.step(line, State::Refused, why);
-                failed(why.into())
+                session.step(line, State::Refused, DOES_NOT_FIT);
+                failed(DOES_NOT_FIT.into())
             }
             Outcome::Unknown(why) => {
                 tracing::warn!(tool = call.tool, why, "a call without an answer");
@@ -281,7 +276,7 @@ impl Assistant {
         // this call is.
         if known.approval.is_empty() || needed.action != known.approval {
             tracing::warn!(tool, action = needed.action, "an approval nobody configured");
-            return Err(Outcome::Refused("The gateway asks for an approval that does not fit this call.".into()));
+            return Err(Outcome::Refused(DOES_NOT_FIT.into()));
         }
         // A map writes its members in one order, so the same call is one text.
         let call = format!("{} {tool} {} {}", service.name, needed.identifier, Value::Object(arguments.clone()));
@@ -339,8 +334,9 @@ impl Assistant {
     }
 }
 
-fn stopped(session: &Session) -> bool {
-    session.say(Entry::Problem { text: "Stopped.".into(), help: Help::None });
+/// Says why a message goes no further. `false`: the conversation is not kept.
+fn ended(session: &Session, why: &str) -> bool {
+    session.say(Entry::Problem { text: why.into(), help: Help::None });
     false
 }
 

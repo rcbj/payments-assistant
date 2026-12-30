@@ -36,7 +36,7 @@ class Configuration(unittest.TestCase):
     def test_what_the_gateway_wants_is_kept_and_the_model_gets_a_door(self):
         asked = json.loads(json.dumps(ASKED))
         asked["services"][0]["door"] = {"scheme": "Bearer"}
-        asked["model"] = {"api": "chat-completions", "url": "https://gateway.example.com/v1", "name": "small", "access": {"scope": "payroll.read"}}
+        asked["model"] = {"url": "https://gateway.example.com/v1", "name": "small", "access": {"scope": "payroll.read"}}
         out = register.configuration(asked, MADE, "https://sts.example")
         self.assertEqual(out["services"][0]["door"]["scheme"], "Bearer")
         self.assertEqual(out["model"]["access"]["door"]["resource"], RESOURCE)
