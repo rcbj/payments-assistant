@@ -177,18 +177,13 @@ def delegate(here):
     dn, _ = here.person(ALICE)
     rows = here.get("/agents?q=" + AGENT["displayName"].replace(" ", "%20"))["agents"]
     agent = next(one["id"] for one in rows if one["displayName"] == AGENT["displayName"] and one["lifecycle"] == "active")
-    held = here.get("/agent-delegations").get("relationships") or []
-    if any(one.get("delegate") == f"urn:uuid:{agent}" and one.get("status") == "active" for one in held):
-        print("Alice's delegation: already there")
-        return agent
     own = here.get("/.well-known/openid-configuration", False)["issuer"] + "/resource"
     audiences = [AT_GATEWAY, AT_SERVICE, own]
     scopes = [at + one for at in (AT_GATEWAY, AT_SERVICE) for one in SCOPES] + ["openid"]
     here.act("/agent-delegations/grant", {
         "delegator": dn, "delegate": f"urn:uuid:{agent}", "sponsor": dn, "scopes": scopes, "heldScopes": scopes, "audiences": audiences, "resources": audiences,
         "operations": ["list", "payroll.read", "payroll.pay"], "approval": "none", "depth": 2,
-        "expiresAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 24 * 3600))}, "Alice's delegation", ())
-    return agent
+        "expiresAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 24 * 3600))}, "Alice's delegation", ("already",))
 
 
 def main():

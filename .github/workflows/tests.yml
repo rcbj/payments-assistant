@@ -34,6 +34,9 @@ jobs:
       # It fails where the set-up does.
       - run: docker compose up --build --detach
         working-directory: demo
+      # Started again, it finds everything there.
+      - run: docker compose up --detach
+        working-directory: demo
       - run: curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 1 http://localhost:9800/healthz
       - run: docker compose logs
         if: always()
