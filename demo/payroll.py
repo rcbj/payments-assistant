@@ -5,7 +5,7 @@
 /mcp             the payroll service, over MCP. It asks Iya-STS whether the
                  token of each request stands and is for it, and pays only what
                  a person approved, once. Nothing is really paid.
-/v1/...          a model of two requests, in the chat completions API. It is a
+/v1/...          a model of a few requests, in the chat completions API. It is a
                  table and no language model. MODEL_URL puts a real one in its
                  place (docs/demo.md).
 
@@ -114,7 +114,7 @@ def next_message(messages, offered):
                 return {"role": "assistant", "content": None, "tool_calls": [
                     {"id": f"call-{len(messages)}", "type": "function", "function": {"name": tool, "arguments": json.dumps(arguments)}}]}
             return {"role": "assistant", "content": f"I was not offered the tool {tool}."}
-    return {"role": "assistant", "content": "I am a script and know two requests: \"Summarize this week's payroll exceptions.\" and \"Pay Acme for invoice 1042.\""}
+    return {"role": "assistant", "content": "I am a script and know a few requests, such as \"Summarize this week's payroll exceptions.\" and \"Pay Acme for invoice 1042.\""}
 
 
 def handler(payroll, model_key):

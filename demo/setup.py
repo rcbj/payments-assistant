@@ -235,7 +235,7 @@ Ready. Sign in with any password. The browser warns about the certificate of
   Alice's approvals  {base}/portal/agent-approvals
   what she allows    {base}/portal/agent-delegations
   the console        {base}/admin   as {ADMIN}
-  the model          {'a script that knows two requests' if scripted else model['name'] + ' at ' + model['url']}
+  the model          {'a script that knows a few requests' if scripted else model['name'] + ' at ' + model['url']}
 
   Summarize this week's payroll exceptions.
   Pay Acme for invoice 1042.
