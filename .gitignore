@@ -2,3 +2,4 @@
 /live/run
 /setup/generated
 __pycache__
+/demo/.env

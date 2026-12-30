@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Iya CyberSecurity Solutions, LLC -->
+<!-- SPDX-License-Identifier: BUSL-1.1 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1 id="title">Assistant</h1>
+  <div id="who" hidden>
+    <span id="person"></span>
+    <button type="button" id="new">New conversation</button>
+    <button type="button" id="sign-out">Sign out</button>
+  </div>
+</header>
+<main>
+  <section id="welcome" hidden>
+    <p id="notice" role="alert" hidden></p>
+    <p>Sign in so that it can work for you. It can do only what you allow it to, and you can end that at any time.</p>
+    <p><a class="button" href="/sign-in">Sign in</a> <a id="allow" target="_blank" rel="noopener noreferrer">What you allow it</a></p>
+  </section>
+  <section id="chat" hidden>
+    <ol id="entries" role="log" aria-live="polite" aria-label="Conversation"></ol>
+    <div id="suggestions"></div>
+    <form id="ask">
+      <label for="message">Message</label>
+      <textarea id="message" rows="2" maxlength="4000" required></textarea>
+      <button type="submit" id="send">Send</button>
+      <button type="button" id="stop" hidden>Stop</button>
+    </form>
+  </section>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+</main>
+</body>
+</html>

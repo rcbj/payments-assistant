@@ -1,0 +1,17 @@
+{
+  "publicUrl": "http://localhost:9800",
+  "instructions": "You help with payroll: you read its exceptions and pay its bills.",
+  "suggestions": ["Summarize this week's payroll exceptions.", "Pay Acme for invoice 1042."],
+  "model": { "url": "https://gateway.example.com/v1", "name": "a-model", "access": { "scope": "payroll.read" } },
+  "services": [
+    {
+      "name": "payroll",
+      "url": "https://gateway.example.com/payroll/mcp",
+      "listScope": "payroll.read",
+      "tools": {
+        "payroll-read": { "scope": "payroll.read" },
+        "payroll-pay": { "scope": "payroll.pay", "approval": "payroll.pay" }
+      }
+    }
+  ]
+}

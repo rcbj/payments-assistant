@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 Iya CyberSecurity Solutions, LLC
+# SPDX-License-Identifier: BUSL-1.1
+name: Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target test .
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t payments-assistant .
+      # Without its configuration it ends, and says which file it wants.
+      - run: docker run --rm payments-assistant 2>&1 | tee /dev/stderr | grep -q /config/assistant.json
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # It fails where the set-up does.
+      - run: docker compose up --build --detach
+        working-directory: demo
+      # Started again, it finds everything there.
+      - run: docker compose up --detach
+        working-directory: demo
+      - run: curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 1 http://localhost:9800/healthz
+      - run: docker compose logs
+        if: always()
+        working-directory: demo

@@ -1,0 +1,34 @@
+/* SPDX-FileCopyrightText: 2026 Iya CyberSecurity Solutions, LLC */
+/* SPDX-License-Identifier: BUSL-1.1 */
+:root { color-scheme: light dark; --line: light-dark(#d5d9e0, #3a404b); --soft: light-dark(#f3f5f8, #232830); --main: light-dark(#1d4f91, #8db8f0); --wait: light-dark(#8a5300, #f0b45b); --bad: light-dark(#a3232b, #f49097); --good: light-dark(#1f6b3a, #7fcf98); }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 46rem; padding: 0 1rem 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+[hidden] { display: none !important; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--line); padding: .75rem 0; }
+h1 { font-size: 1.25rem; margin: 0; }
+button, .button { font: inherit; padding: .4rem .8rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--soft); color: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+button:disabled { opacity: .5; cursor: default; }
+#send, .button { background: var(--main); color: light-dark(#fff, #10151c); border-color: var(--main); }
+a { color: var(--main); }
+a.button { color: light-dark(#fff, #10151c); }
+#notice { border-left: 4px solid var(--bad); padding: .5rem .75rem; background: var(--soft); }
+#entries { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .75rem; }
+#entries p { margin: .15rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.by { font-size: .85rem; font-weight: 600; }
+.person { background: var(--soft); border-radius: .5rem; padding: .5rem .75rem; }
+.step { border: 1px solid var(--line); border-left-width: 4px; border-radius: .3rem; padding: .5rem .75rem; font-size: .925rem; }
+.step.waiting { border-left-color: var(--wait); }
+.step.done { border-left-color: var(--good); }
+.step.refused, .step.unknown, .problem { border-left: 4px solid var(--bad); }
+.problem { padding: .25rem .75rem; }
+.waiting .state { color: var(--wait); font-weight: 600; }
+.refused .state, .unknown .state { color: var(--bad); }
+.done .state { color: var(--good); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0 1rem; margin: .4rem 0; }
+dt { opacity: .75; }
+dd { margin: 0; overflow-wrap: anywhere; }
+#suggestions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+#ask { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; position: sticky; bottom: 0; background: Canvas; padding: .5rem 0; }
+#ask label { width: 100%; font-size: .85rem; font-weight: 600; }
+textarea { flex: 1; min-width: 12rem; font: inherit; padding: .5rem; border: 1px solid var(--line); border-radius: .4rem; background: Field; color: FieldText; resize: vertical; }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
