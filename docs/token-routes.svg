@@ -1,0 +1,53 @@
+<!-- SPDX-FileCopyrightText: 2026 Iya CyberSecurity Solutions, LLC -->
+<!-- SPDX-License-Identifier: BUSL-1.1 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 464" width="840" height="464" role="img" aria-labelledby="title">
+<title id="title">The two ways the assistant gets its token</title>
+<style>text{font:14px Inter,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;fill:#0b0e1a;text-anchor:middle}
+.t{font-weight:600;font-size:15px}.c{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}.bt{fill:#fff}
+.z{font-weight:600;font-size:15px}.b{fill:#1240e0}.u{fill:#fff;stroke:#1240e0;stroke-width:1.5}
+.zone{fill:#eef2ff}.zoneb{fill:#eef2ff;stroke:#1240e0;stroke-width:2}
+.a{fill:none;stroke:#0b0e1a;stroke-width:1.6}.hd{fill:#0b0e1a}.l{fill:#454b62}
+.hot{stroke:#c2185b;stroke-width:3}.life{stroke:#1240e0;stroke-dasharray:3 5;fill:none}</style>
+<rect width="840" height="464" fill="#fff"/>
+<defs>
+<marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10z" class="hd"/>
+</marker>
+</defs>
+<text x="20" y="34" class="z" style="text-anchor:start">The gateway exchanges the token</text>
+<rect x="20" y="52" width="380" height="56" rx="3" class="u"/>
+<text x="210" y="76" class="ut">Alice&#x27;s ID token, or the refresh token</text>
+<text x="210" y="94" class="ut">once that has expired</text>
+<rect x="20" y="136" width="380" height="56" rx="3" class="b"/>
+<text x="210" y="160" class="bt">The assistant gets an identity assertion</text>
+<text x="210" y="178" class="bt">(ID-JAG) from the realm</text>
+<path d="M210 108V134" class="a" marker-end="url(#h)"/>
+<rect x="20" y="220" width="380" height="56" rx="3" class="b"/>
+<text x="210" y="244" class="bt">The assistant redeems it at payroll-as,</text>
+<text x="210" y="262" class="bt">bound to its own key</text>
+<path d="M210 192V218" class="a" marker-end="url(#h)"/>
+<rect x="20" y="304" width="380" height="56" rx="3" class="u"/>
+<text x="210" y="328" class="ut">The gateway exchanges that token</text>
+<text x="210" y="346" class="ut">for one of the service&#x27;s own</text>
+<path d="M210 276V302" class="a" marker-end="url(#h)"/>
+<rect x="20" y="388" width="380" height="56" rx="3" class="u"/>
+<text x="210" y="421" class="ut">Payroll service</text>
+<path d="M210 360V386" class="a" marker-end="url(#h)"/>
+<text x="440" y="34" class="z" style="text-anchor:start">The gateway hands the token on</text>
+<rect x="440" y="52" width="380" height="56" rx="3" class="u"/>
+<text x="630" y="85" class="ut">The access token of Alice&#x27;s session</text>
+<rect x="440" y="136" width="380" height="56" rx="3" class="b"/>
+<text x="630" y="160" class="bt">The assistant exchanges it at the realm</text>
+<text x="630" y="178" class="bt">(RFC 8693), with a second client of its own</text>
+<path d="M630 108V134" class="a" marker-end="url(#h)"/>
+<rect x="440" y="220" width="380" height="56" rx="3" class="u"/>
+<text x="630" y="244" class="ut">The gateway asks Iya-STS about each request,</text>
+<text x="630" y="262" class="ut">by external authorization</text>
+<path d="M630 192V218" class="a" marker-end="url(#h)"/>
+<rect x="440" y="304" width="380" height="56" rx="3" class="u"/>
+<text x="630" y="337" class="ut">The same token goes on to the service</text>
+<path d="M630 276V302" class="a" marker-end="url(#h)"/>
+<rect x="440" y="388" width="380" height="56" rx="3" class="u"/>
+<text x="630" y="421" class="ut">Payroll service</text>
+<path d="M630 360V386" class="a" marker-end="url(#h)"/>
+</svg>

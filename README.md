@@ -15,6 +15,8 @@ Payments are this installation's use case and are only in its configuration. Wit
 
 Every request to the gateway leaves through `outbound.rs`, which gets its token and a new DPoP proof from `authority.rs`. No token is in the page or in what the model is told. The gateway shown is agentgateway; [others](#the-gateways-it-works-with) work too. Where the gateway exchanges the token, the assistant gets it at `payroll-as`; where the gateway hands it on, from the realm by Token Exchange. [docs/configuration.md](docs/configuration.md#what-each-gateway-needs) says which does what.
 
+[docs/architecture.md](docs/architecture.md) has the rest: a payment step by step, the two ways the assistant gets its token, and what is new here and what is reused.
+
 ## What happens to a payment
 
 1. Alice signs in, and allows the assistant to read payroll and to pay bills. She can end that at any time.

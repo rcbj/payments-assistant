@@ -1,0 +1,56 @@
+<!-- SPDX-FileCopyrightText: 2026 Iya CyberSecurity Solutions, LLC -->
+<!-- SPDX-License-Identifier: BUSL-1.1 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 614" width="1140" height="614" role="img" aria-labelledby="title">
+<title id="title">One payment, approved once</title>
+<style>text{font:14px Inter,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;fill:#0b0e1a;text-anchor:middle}
+.t{font-weight:600;font-size:15px}.c{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}.bt{fill:#fff}
+.z{font-weight:600;font-size:15px}.b{fill:#1240e0}.u{fill:#fff;stroke:#1240e0;stroke-width:1.5}
+.zone{fill:#eef2ff}.zoneb{fill:#eef2ff;stroke:#1240e0;stroke-width:2}
+.a{fill:none;stroke:#0b0e1a;stroke-width:1.6}.hd{fill:#0b0e1a}.l{fill:#454b62;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.hot{stroke:#c2185b;stroke-width:3}.life{stroke:#1240e0;stroke-dasharray:3 5;fill:none}</style>
+<rect width="1140" height="614" fill="#fff"/>
+<defs>
+<marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10z" class="hd"/>
+</marker>
+</defs>
+<path d="M90 46V608" class="life"/>
+<rect x="25" y="10" width="130" height="36" rx="3" class="u"/>
+<text x="90.0" y="33.0" class="t ut">Alice</text>
+<path d="M330 46V608" class="life"/>
+<rect x="265" y="10" width="130" height="36" rx="3" class="b"/>
+<text x="330.0" y="33.0" class="t bt">Assistant</text>
+<path d="M600 46V608" class="life"/>
+<rect x="535" y="10" width="130" height="36" rx="3" class="u"/>
+<text x="600.0" y="33.0" class="t ut">Gateway</text>
+<path d="M850 46V608" class="life"/>
+<rect x="785" y="10" width="130" height="36" rx="3" class="u"/>
+<text x="850.0" y="33.0" class="t ut">Iya-STS</text>
+<path d="M1060 46V608" class="life"/>
+<rect x="995" y="10" width="130" height="36" rx="3" class="u"/>
+<text x="1060.0" y="33.0" class="t ut">Payroll</text>
+<path d="M92 100H328" class="a" marker-end="url(#h2)"/>
+<text x="210.0" y="92" class="l" style="text-anchor:middle">“Pay Acme for invoice 1042”</text>
+<path d="M330 128h26v16h-24" class="a" marker-end="url(#h2)"/>
+<text x="366" y="140" class="l" style="text-anchor:start">the model picks payroll-pay</text>
+<path d="M332 188H598" class="a" marker-end="url(#h2)"/>
+<text x="465.0" y="180" class="l" style="text-anchor:middle">the call, ordinary token</text>
+<path d="M598 232H332" class="a" marker-end="url(#h2)"/>
+<text x="465.0" y="224" class="l" style="text-anchor:middle">needs an approval</text>
+<path d="M332 276H848" class="a" marker-end="url(#h2)"/>
+<text x="525.0" y="268" class="l" style="text-anchor:middle">asks for approval: payee, amount, invoice</text>
+<path d="M848 320H332" class="a" marker-end="url(#h2)"/>
+<text x="475.0" y="312" class="l" style="text-anchor:middle">pending; asked again until answered</text>
+<path d="M92 364H848" class="a" marker-end="url(#h2)"/>
+<text x="300.0" y="356" class="l" style="text-anchor:middle">reads the payment and approves it in the portal</text>
+<path d="M848 408H332" class="a hot" marker-end="url(#h2)"/>
+<text x="465.0" y="400" class="l" style="text-anchor:middle">a token for this one payment</text>
+<path d="M332 452H598" class="a" marker-end="url(#h2)"/>
+<text x="465.0" y="444" class="l" style="text-anchor:middle">the same call, once</text>
+<path d="M602 496H1058" class="a" marker-end="url(#h2)"/>
+<text x="725.0" y="488" class="l" style="text-anchor:middle">pays</text>
+<path d="M1058 540H332" class="a" marker-end="url(#h2)"/>
+<text x="465.0" y="532" class="l" style="text-anchor:middle">result, back through the gateway</text>
+<path d="M328 584H92" class="a" marker-end="url(#h2)"/>
+<text x="210.0" y="576" class="l" style="text-anchor:middle">“Paid”, in the page</text>
+</svg>
