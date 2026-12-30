@@ -9,6 +9,12 @@ An agent that works for the person who signed in to it. Alice asks it about payr
 
 Payments are this installation's use case and are only in its configuration. With other files in `setup/` it is another assistant.
 
+## Architecture
+
+![Alice's browser talks to the assistant and to Iya-STS. The assistant gets its tokens and approvals from Iya-STS, and calls the payroll service through an MCP gateway. The model picks the tools.](docs/architecture.svg)
+
+Every request to the gateway leaves through `outbound.rs`, which gets its token and a new DPoP proof from `authority.rs`. No token is in the page or in what the model is told. The gateway shown is agentgateway; [others](#the-gateways-it-works-with) work too. Where the gateway exchanges the token, the assistant gets it at `payroll-as`; where the gateway hands it on, from the realm by Token Exchange. [docs/configuration.md](docs/configuration.md#what-each-gateway-needs) says which does what.
+
 ## What happens to a payment
 
 1. Alice signs in, and allows the assistant to read payroll and to pay bills. She can end that at any time.
